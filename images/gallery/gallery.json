@@ -1,65 +1,107 @@
 [
   {
-    "src": "images/gallery/box_01.jpg",
-    "alt": "Knotless Box Braids",
-    "category": "box"
+    "file": "box_01.jpg",
+    "cat": "box",
+    "label": "01"
   },
   {
-    "src": "images/gallery/box_02.jpg",
-    "alt": "Ombre Box Braids with Curly Tips",
-    "category": "box"
+    "file": "box_02.jpg",
+    "cat": "box",
+    "label": "02"
   },
   {
-    "src": "images/gallery/box_03.jpg",
-    "alt": "Long Box Braids",
-    "category": "box"
+    "file": "box_03.jpg",
+    "cat": "box",
+    "label": "03"
   },
   {
-    "src": "images/gallery/box_04.jpg",
-    "alt": "Medium Knotless Box Braids",
-    "category": "box"
+    "file": "box_04.jpg",
+    "cat": "box",
+    "label": "04"
   },
   {
-    "src": "images/gallery/box_05.jpg",
-    "alt": "Small Box Braids",
-    "category": "box"
+    "file": "box_05.jpg",
+    "cat": "box",
+    "label": "05"
   },
   {
-    "src": "images/gallery/cornrows_01.jpg",
-    "alt": "Curved Cornrows",
-    "category": "cornrows"
+    "file": "box_06.jpg",
+    "cat": "box",
+    "label": "06"
   },
   {
-    "src": "images/gallery/cornrows_02.jpg",
-    "alt": "Cornrow Bun Updo",
-    "category": "cornrows"
+    "file": "box_07.jpg",
+    "cat": "box",
+    "label": "07"
   },
   {
-    "src": "images/gallery/cornrows_03.jpg",
-    "alt": "Cornrows into Bun",
-    "category": "cornrows"
+    "file": "box_08.jpeg",
+    "cat": "box",
+    "label": "08"
   },
   {
-    "src": "images/gallery/fulani_01.jpg",
-    "alt": "Fulani Braids",
-    "category": "fulani"
+    "file": "box_09.jpeg",
+    "cat": "box",
+    "label": "09"
   },
   {
-    "src": "images/gallery/twists_placeholder.jpg",
-    "alt": "Senegalese Twists",
-    "category": "twists",
-    "placeholder": true
+    "file": "box_10.jpeg",
+    "cat": "box",
+    "label": "10"
   },
   {
-    "src": "images/gallery/locs_placeholder.jpg",
-    "alt": "Faux Locs",
-    "category": "locs",
-    "placeholder": true
+    "file": "cornrows_01.jpg",
+    "cat": "cornrows",
+    "label": "01"
   },
   {
-    "src": "images/gallery/kids_placeholder.jpg",
-    "alt": "Kids Braids",
-    "category": "kids",
-    "placeholder": true
+    "file": "cornrows_02.jpg",
+    "cat": "cornrows",
+    "label": "02"
+  },
+  {
+    "file": "cornrows_03.jpg",
+    "cat": "cornrows",
+    "label": "03"
+  },
+  {
+    "file": "cornrows_04.jpg",
+    "cat": "cornrows",
+    "label": "04"
+  },
+  {
+    "file": "cornrows_05.jpg",
+    "cat": "cornrows",
+    "label": "05"
+  },
+  {
+    "file": "fulani_01.jpg",
+    "cat": "fulani",
+    "label": "01"
+  },
+  {
+    "file": "kids_placeholder.jpg",
+    "cat": "kids",
+    "label": "Placeholder"
+  },
+  {
+    "file": "locs_01.jpeg",
+    "cat": "locs",
+    "label": "01"
+  },
+  {
+    "file": "twists_01.jpeg",
+    "cat": "twists",
+    "label": "01"
+  },
+  {
+    "file": "twists_02.jpeg",
+    "cat": "twists",
+    "label": "02"
+  },
+  {
+    "file": "twists_03.jpeg",
+    "cat": "twists",
+    "label": "03"
   }
 ]
