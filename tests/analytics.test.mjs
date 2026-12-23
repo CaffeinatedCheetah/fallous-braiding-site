@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import vm from 'node:vm';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const client=read('assets/analytics.js');
+const origin='https://fallousafricanhairbraiding.com',id='G-1K0R2TDGXR';
+function setup({href=origin+'/request-quote/?utm_source=google&utm_medium=organic&utm_campaign=gbp_post&name=PrivateName&phone=5555550000',choice=null,storageFails=false}={}){
+ const handlers={},scripts=[],saved=[],cookieWrites=[];
+ const element=name=>({id:name,hidden:true,addEventListener(n,f){handlers[name+'-'+n]=f},focus(){},scrollIntoView(){},contains(){return false}});
+ const nodes=Object.fromEntries(['analytics-notice','analytics-settings','analytics-accept','analytics-decline'].map(n=>[n,element(n)]));
+ const document={title:'Text Fallou’s',referrer:'https://www.google.com/search?q=private-query',
+   querySelector:()=>({href:origin+'/request-quote/'}),getElementById:n=>nodes[n],
+   addEventListener:(n,f)=>handlers[n]=f,
+   createElement:()=>({}),head:{appendChild:s=>scripts.push(s)},
+   get cookie(){return '_ga=some-value; _ga_1K0R2TDGXR=other; unrelated=keep'},set cookie(v){cookieWrites.push(v)}};
+ const window={};
+ const localStorage={getItem(){if(storageFails)throw Error('disabled');return choice;},setItem(k,v){if(storageFails)throw Error('disabled');saved.push([k,v]);}};
+ vm.runInNewContext(client,{window,document,localStorage,location:new URL(href),URL,Date});
+ const action=(name)=>handlers[name+'-click']();
+ const click=(href,{id='',gallery=false,tagName='A'}={})=>handlers.click({target:{closest:()=>({id,tagName,getAttribute:()=>href,classList:{contains:()=>gallery}})}});
+ const calls=()=>Array.from(window.dataLayer||[],args=>Array.from(args));
+ return {window,scripts,saved,cookieWrites,nodes,action,click,calls};
+}
+test('all 16 production pages load only local consent controller, legacy/admin do not',()=>{
+ const pages=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+ assert.equal(pages.length,16);
+ for(const url of pages){
+   const html=read(url==='/'?'index.html':url.slice(1)+'index.html');
+   assert.match(html,/<script defer src="\/assets\/analytics.js"><\/script>/);
+   assert.match(html,/id="analytics-notice"[^>]* hidden/);
+   assert.match(html,/id="analytics-settings" hidden/);
+   assert.doesNotMatch(html,/googletagmanager\.com|GTM-WXFGZNBP/);
+ }
+ assert.doesNotMatch(read('admin.html'),/analytics.js/);
+ assert.match(read('privacy/index.html'),/analytics cookies only after/);
+});
+test('visitor can decline with no analytics network activity; saved opt-out persists',()=>{
+ for(const choice of [null,'decline']){
+  const x=setup({choice});
+  assert.equal(x.window['ga-disable-'+id],true);assert.equal(x.scripts.length,0);
+  assert.equal(x.nodes['analytics-notice'].hidden,choice==='decline');
+  x.click('sms:+12483361670?body=PrivateName');
+  assert.equal(x.calls().length,0);
+  x.action('analytics-decline');
+  assert.equal(x.scripts.length,0);assert.equal(x.nodes['analytics-notice'].hidden,true);
+  assert.ok(x.cookieWrites.every(v=>!v.startsWith('unrelated=')));
+ }
+});
+test('explicit permission loads one GA tag, sends one sanitized page view and only fixed click events',()=>{
+ const x=setup();
+ x.action('analytics-accept');
+ assert.equal(x.window['ga-disable-'+id],false);
+ assert.equal(x.scripts.length,1);assert.equal(x.scripts[0].src,'https://www.googletagmanager.com/gtag/js?id='+id);
+ const config=x.calls().find(c=>c[0]==='config');
+ assert.equal(config[1],id);assert.equal(config[2].send_page_view,false);assert.equal(config[2].allow_google_signals,false);
+ assert.equal(config[2].page_location,origin+'/request-quote/?utm_source=google&utm_medium=organic&utm_campaign=gbp_post');
+ assert.equal(config[2].page_referrer,'https://www.google.com/');
+ x.click('tel:+12483361670');
+ x.click('sms:+12483361670?body=PrivateName%20Phone%205555550000');
+ x.click('https://www.google.com/maps/search/?query=Somewhere');
+ x.click('/request-quote/?style=knotless-braids');
+ x.click('/request-quote/?style=box-braids&look=PrivateName',{gallery:true});
+ x.click('/request-quote/?style=PrivateName');
+ x.click('',{id:'prepare-text',tagName:'BUTTON'});
+ x.click('',{id:'quick-copy',tagName:'BUTTON'});
+ x.click('https://www.facebook.com/private/PrivateName');
+ const ev=x.calls().filter(c=>c[0]==='event');
+ assert.deepEqual(ev.map(c=>c[1]),['page_view','call_click','sms_click','directions_click','quote_start','gallery_inquiry','quote_start','quote_preview_click','sms_copy_click']);
+ assert.equal(ev[4][2].braid_style,'knotless-braids');
+ assert.equal(ev[5][2].braid_style,'box-braids');
+ assert.equal(ev[6][2].braid_style,undefined);
+ assert.doesNotMatch(JSON.stringify(x.calls()),/PrivateName|5555550000|private-query|sms:|tel:|link_url/);
+ x.action('analytics-accept');assert.equal(x.scripts.length,1);assert.equal(x.calls().filter(c=>c[1]==='page_view').length,1);
+});
+test('preferences persist, revocation prevents further custom events, storage failure defaults off',()=>{
+ const x=setup({choice:'allow'});assert.equal(x.scripts.length,1);
+ x.action('analytics-settings');assert.equal(x.nodes['analytics-notice'].hidden,false);
+ x.action('analytics-decline');assert.equal(x.window['ga-disable-'+id],true);
+ const count=x.calls().length;x.click('tel:+12483361670');assert.equal(x.calls().length,count);
+ assert.ok(x.cookieWrites.some(v=>v.startsWith('_ga=')));
+ const blocked=setup({storageFails:true});assert.equal(blocked.scripts.length,0);
+ blocked.action('analytics-decline');assert.equal(blocked.scripts.length,0);
+});
+test('preview or localhost never load Analytics, even with stored permission',()=>{
+ for(const href of ['https://deploy-preview-1--site.netlify.app/','http://localhost:8000/']){
+ const x=setup({href,choice:'allow'});assert.equal(x.scripts.length,0);assert.equal(x.calls().length,0);
+ }
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fallous-analytics-preview-'));
+ fs.copyFileSync(path.join(root,'build-site.mjs'),path.join(tmp,'build-site.mjs'));
+ execFileSync(process.execPath,[path.join(tmp,'build-site.mjs')],{env:{...process.env,FALLOUS_PREVIEW:'1'}});
+ assert.doesNotMatch(fs.readFileSync(path.join(tmp,'index.html'),'utf8'),/assets\/analytics\.js|analytics-notice/);
+});
