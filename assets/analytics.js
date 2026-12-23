@@ -1,0 +1,94 @@
+'use strict';
+(function(){
+  // A public Measurement ID is not a credential. Never load GA on previews, admin or localhost.
+  const id='G-1K0R2TDGXR', host='fallousafricanhairbraiding.com';
+  if(location.protocol!=='https:'||location.hostname!==host)return;
+  const canonical=document.querySelector('link[rel="canonical"]')?.href;
+  if(!canonical)return;
+  const own=new URL(canonical);
+  if(own.origin!=='https://'+host)return;
+  const styles=new Set(['box-braids','knotless-braids','senegalese-twists','boho-braids','cornrows','fulani-braids','faux-locs','childrens-braids','custom-braiding']);
+  // Preserve only the campaign values we control. Never transmit arbitrary URL parameters.
+  const campaigns={utm_source:['google','instagram','facebook','tiktok'],utm_medium:['organic','social'],utm_campaign:['gbp_post']};
+  const current=new URL(location.href), pageURL=new URL(own.origin+own.pathname);
+  for(const [key,values] of Object.entries(campaigns)){
+    const value=current.searchParams.get(key);
+    if(values.includes(value))pageURL.searchParams.set(key,value);
+  }
+  const referrer=(()=>{try{const ref=new URL(document.referrer);return ['https:','http:'].includes(ref.protocol)?ref.origin+'/':'';}catch{return ''}})();
+  const fields={page_location:pageURL.href,page_referrer:referrer,page_title:document.title};
+  const key='fallous-analytics-v1', disable='ga-disable-'+id;
+  const notice=document.getElementById('analytics-notice'), settings=document.getElementById('analytics-settings');
+  const accept=document.getElementById('analytics-accept'), decline=document.getElementById('analytics-decline');
+  if(!notice||!settings||!accept||!decline)return;
+  let allowed=false, loaded=false, pageSent=false;
+  window[disable]=true;
+  const getChoice=()=>{try{return localStorage.getItem(key)}catch{return null}};
+  const saveChoice=value=>{try{localStorage.setItem(key,value)}catch{}};
+  function track(name,style){
+    if(!allowed||!window.gtag)return;
+    // Only fixed event names, canonical page metadata, and known style slugs are sent.
+    window.gtag('event',name,{...fields,...(styles.has(style)?{braid_style:style}:{}),send_to:id});
+  }
+  function enable(){
+    allowed=true;window[disable]=false;
+    if(!loaded){
+      window.dataLayer=window.dataLayer||[];
+      window.gtag=function(){window.dataLayer.push(arguments)};
+      window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+      window.gtag('js',new Date());
+      window.gtag('config',id,{...fields,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+      loaded=true;
+      const tag=document.createElement('script');
+      tag.async=true;tag.referrerPolicy='strict-origin';
+      tag.src='https://www.googletagmanager.com/gtag/js?id='+id;
+      document.head.appendChild(tag);
+    }
+    if(!pageSent){track('page_view');pageSent=true;}
+  }
+  function clearCookies(){
+    // Delete only first-party GA cookies, never other site data or user preferences.
+    for(const pair of document.cookie.split(';')){
+      const name=pair.split('=')[0].trim();
+      if(!/^_ga(?:_[A-Za-z0-9]+)?$/.test(name))continue;
+      document.cookie=name+'=; Max-Age=0; path=/; Secure; SameSite=Lax';
+      document.cookie=name+'=; Max-Age=0; path=/; domain=.'+host+'; Secure; SameSite=Lax';
+    }
+  }
+  function disableAnalytics(){
+    allowed=false;window[disable]=true;clearCookies();
+  }
+  function choose(value){
+    saveChoice(value);
+    if(value==='allow')enable();
+    else disableAnalytics();
+    notice.hidden=true;
+    if(notice.contains(document.activeElement))settings.focus({preventScroll:true});
+  }
+  settings.hidden=false;
+  settings.addEventListener('click',()=>{notice.hidden=false;notice.scrollIntoView({block:'nearest'});decline.focus({preventScroll:true})});
+  accept.addEventListener('click',()=>choose('allow'));
+  decline.addEventListener('click',()=>choose('decline'));
+  const choice=getChoice();
+  if(choice==='allow')enable();
+  else if(choice!=='decline')notice.hidden=false;
+  else disableAnalytics();
+  document.addEventListener('click',event=>{
+    if(!allowed)return;
+    const el=event.target.closest?.('a,button');
+    if(!el)return;
+    if(el.id==='prepare-text'){track('quote_preview_click');return;}
+    if(el.id==='copy-message'||el.id==='quick-copy'){track('sms_copy_click');return;}
+    if(el.tagName!=='A')return;
+    const href=el.getAttribute('href')||'';
+    // Do not send any hrefs, message bodies, text content, form values or contact fields.
+    if(href.startsWith('tel:')){track('call_click');return;}
+    if(href.startsWith('sms:')){track('sms_click');return;}
+    let link;try{link=new URL(href,own.origin)}catch{return;}
+    if(link.origin==='https://www.google.com'&&link.pathname.startsWith('/maps/')){track('directions_click');return;}
+    if(link.origin!==own.origin||link.pathname!=='/request-quote/')return;
+    const style=link.searchParams.get('style');
+    if(el.classList.contains('gallery-request'))track('gallery_inquiry',style);
+    else track('quote_start',style);
+  },true);
+})();
