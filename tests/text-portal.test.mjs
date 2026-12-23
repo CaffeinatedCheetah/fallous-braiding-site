@@ -56,7 +56,7 @@ test('every public page has a native text and call option; quote page works prog
  assert.equal(urls.length,16);
  for(const u of urls){
   const html=read(u==='/'?'index.html':u.slice(1)+'index.html');
-  assert.match(html,/<div class="mobile-actions"><a href="tel:\+12483361670">Call<\/a><a href="sms:\+12483361670">Text salon<\/a><a href="\/request-quote\/">Get a quote<\/a><\/div>/);
+  assert.match(html,/<div class="mobile-actions"><a href="tel:\+12483361670">Call<\/a><a href="sms:\+12483361670">Text salon<\/a><a href="https:\/\/www\.google\.com\/maps\/dir\/\?[^\"]*destination_place_id=ChIJtyzWzy7JJIgRGAJhzdibLGo">Directions<\/a><\/div>/);
   assert.match(html,/href="sms:\+12483361670">Text the salon<\/a>/);
  }
  const quote=read('request-quote/index.html');

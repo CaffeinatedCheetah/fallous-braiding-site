@@ -9,7 +9,7 @@
   if(own.origin!=='https://'+host)return;
   const styles=new Set(['box-braids','knotless-braids','senegalese-twists','boho-braids','cornrows','fulani-braids','faux-locs','childrens-braids','custom-braiding']);
   // Preserve only the campaign values we control. Never transmit arbitrary URL parameters.
-  const campaigns={utm_source:['google','instagram','facebook','tiktok'],utm_medium:['organic','social'],utm_campaign:['gbp_post']};
+  const campaigns={utm_source:['google','instagram','facebook','tiktok'],utm_medium:['organic','social'],utm_campaign:['gbp_post','gbp_profile']};
   const current=new URL(location.href), pageURL=new URL(own.origin+own.pathname);
   for(const [key,values] of Object.entries(campaigns)){
     const value=current.searchParams.get(key);
