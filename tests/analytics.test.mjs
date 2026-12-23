@@ -63,7 +63,7 @@ test('explicit permission loads one GA tag, sends one sanitized page view and on
  assert.equal(config[2].page_referrer,'https://www.google.com/');
  x.click('tel:+12483361670');
  x.click('sms:+12483361670?body=PrivateName%20Phone%205555550000');
- x.click('https://www.google.com/maps/search/?query=Somewhere');
+ x.click('https://www.google.com/maps/dir/?api=1&destination_place_id=ChIJtyzWzy7JJIgRGAJhzdibLGo');
  x.click('/request-quote/?style=knotless-braids');
  x.click('/request-quote/?style=box-braids&look=PrivateName',{gallery:true});
  x.click('/request-quote/?style=PrivateName');
@@ -95,4 +95,13 @@ test('preview or localhost never load Analytics, even with stored permission',()
  fs.copyFileSync(path.join(root,'build-site.mjs'),path.join(tmp,'build-site.mjs'));
  execFileSync(process.execPath,[path.join(tmp,'build-site.mjs')],{env:{...process.env,FALLOUS_PREVIEW:'1'}});
  assert.doesNotMatch(fs.readFileSync(path.join(tmp,'index.html'),'utf8'),/assets\/analytics\.js|analytics-notice/);
+});
+
+test('Google Business Profile attribution is allowed only for approved campaign values',()=>{
+ const x=setup({href:origin+'/?utm_source=google&utm_medium=organic&utm_campaign=gbp_profile&phone=5555550000',choice:'allow'});
+ const config=x.calls().find(c=>c[0]==='config');
+ assert.equal(new URL(config[2].page_location).searchParams.get('utm_campaign'),'gbp_profile');
+ assert.doesNotMatch(JSON.stringify(x.calls()),/5555550000/);
+ const y=setup({href:origin+'/?utm_campaign=PrivateName',choice:'allow'});
+ assert.doesNotMatch(JSON.stringify(y.calls()),/PrivateName/);
 });
