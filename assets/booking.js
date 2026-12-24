@@ -6,6 +6,8 @@
  const demo=root.dataset.preview==='1'&&sms&&!api&&!siteKey&&location.origin!=='https://fallousafricanhairbraiding.com';
  if(!demo&&(location.origin!=='https://fallousafricanhairbraiding.com'||!api||!siteKey))return;
  const submitLabel=sms?'Reserve & open text':'Confirm appointment';
+ const phoneTest=demo&&new URL(location.href).searchParams.get('phone-test')==='1';
+ if(phoneTest)root.querySelector('.checkout-policy').textContent='Phone handoff test only. Use fictional details. No reservation is saved; you may choose to send a clearly labelled test text.';
  const localDay=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
  day.min=localDay();day.max=new Date(Date.parse(day.min+'T00:00:00Z')+60*86400000).toISOString().slice(0,10);
  const requested=new URL(location.href).searchParams.get('style');if([...style.options].some(o=>o.value===requested))style.value=requested;
@@ -74,9 +76,9 @@
     const body=document.getElementById('booking-sms-body'),open=document.getElementById('booking-sms-link'),copy=document.getElementById('booking-sms-copy'),note=document.getElementById('booking-sms-status');
     body.value=demo?'DEMO ONLY — NOT A RESERVATION\n'+message:message;
     const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1),mobile=ios||/Android/i.test(ua);
-    const uri='sms:+12483361670'+(ios?'&':'?')+'body='+encodeURIComponent(message);
+    const uri='sms:+12483361670'+(ios?'&':'?')+'body='+encodeURIComponent(phoneTest?body.value:message);
     copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(body.value);note.textContent=demo?'Demo text copied. Do not send it.':'Text copied. Paste it into Messages and send it to (248) 336-1670.'}catch{body.focus();body.select();note.textContent='Copy the selected message manually.'}});
-    if(!demo){open.href=uri;open.hidden=false;note.textContent='If Messages did not open, tap Open text message. The reservation is saved; the text is not sent until you press Send.';if(mobile){try{location.href=uri}catch{ /* Manual link remains available. */ }}}
+    if(!demo||phoneTest){open.href=uri;open.hidden=false;note.textContent=phoneTest?'Phone test only: tap Open text message if Messages did not open. Send the demo text only to test receipt; no reservation was saved.':'If Messages did not open, tap Open text message. The reservation is saved; the text is not sent until you press Send.';if(phoneTest)open.textContent='Open test text message';if(mobile){try{location.href=uri}catch{ /* Manual link remains available. */ }}}
    }
    const link=document.getElementById('save-date');
    if(!demo&&link&&typeof URL.createObjectURL==='function'){
@@ -88,5 +90,5 @@
   }catch{submitMsg('We could not verify the result. Retry without changing your details or call the salon before booking again.')}
   finally{busy=false;submit.textContent=submitLabel;if(!completed){fields.disabled=false;resetChallenge()}refreshSubmit()}
  });
- fields.disabled=false;clearSlots();submit.textContent=submitLabel;msg(demo?'Choose a hairstyle and date to try the preview.':'Select your hairstyle and appointment date.');
+ fields.disabled=false;clearSlots();submit.textContent=submitLabel;msg(phoneTest?'Phone handoff test: use fictional details. A demo text will open; you decide whether to send it. No reservation will be saved.':demo?'Choose a hairstyle and date to try the preview.':'Select your hairstyle and appointment date.');
 })();
