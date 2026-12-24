@@ -10,22 +10,23 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const client=read('assets/analytics.js');
 const origin='https://fallousafricanhairbraiding.com',id='G-1K0R2TDGXR';
-function setup({href=origin+'/request-quote/?utm_source=google&utm_medium=organic&utm_campaign=gbp_post&name=PrivateName&phone=5555550000',choice=null,storageFails=false,canonicalPath='/request-quote/'}={}){
+function setup({href=origin+'/request-quote/?utm_source=google&utm_medium=organic&utm_campaign=gbp_post&name=PrivateName&phone=5555550000',choice=null,storageFails=false,canonicalPath='/request-quote/',referrer='https://www.google.com/search?q=private-query',session=new Map()}={}){
  const handlers={},scripts=[],saved=[],cookieWrites=[];
  const element=name=>({id:name,hidden:true,addEventListener(n,f){handlers[name+'-'+n]=f},focus(){},scrollIntoView(){},contains(){return false}});
  const nodes=Object.fromEntries(['analytics-notice','analytics-settings','analytics-accept','analytics-decline'].map(n=>[n,element(n)]));
- const document={title:'Text Fallou’s',referrer:'https://www.google.com/search?q=private-query',
+ const document={title:'Text Fallou’s',referrer,
    querySelector:()=>({href:origin+canonicalPath}),getElementById:n=>nodes[n],
    addEventListener:(n,f)=>handlers[n]=f,
    createElement:()=>({}),head:{appendChild:s=>scripts.push(s)},
    get cookie(){return '_ga=some-value; _ga_1K0R2TDGXR=other; unrelated=keep'},set cookie(v){cookieWrites.push(v)}};
  const window={};
  const localStorage={getItem(){if(storageFails)throw Error('disabled');return choice;},setItem(k,v){if(storageFails)throw Error('disabled');saved.push([k,v]);}};
- vm.runInNewContext(client,{window,document,localStorage,location:new URL(href),URL,Date});
+ const sessionStorage={getItem:k=>session.get(k)||null,setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)};
+ vm.runInNewContext(client,{window,document,localStorage,sessionStorage,location:new URL(href),URL,Date});
  const action=(name)=>handlers[name+'-click']();
  const click=(href,{id='',gallery=false,tagName='A'}={})=>handlers.click({target:{closest:()=>({id,tagName,getAttribute:()=>href,classList:{contains:()=>gallery}})}});
  const calls=()=>Array.from(window.dataLayer||[],args=>Array.from(args));
- return {window,scripts,saved,cookieWrites,nodes,action,click,calls,handlers};
+ return {window,scripts,saved,cookieWrites,nodes,action,click,calls,handlers,session};
 }
 test('all 17 production pages load only local consent controller, legacy/admin do not',()=>{
  const pages=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
@@ -116,4 +117,48 @@ test('booking funnel signals require consent and never include booking fields or
  assert.deepEqual(x.calls().filter(c=>c[0]==='event').map(c=>c[1]),['page_view','booking_start','booking_availability_loaded','booking_time_selected','booking_confirmed']);
  assert.doesNotMatch(JSON.stringify(x.calls()),/PrivateName|5555550000|FAL-123/);
  x.action('analytics-decline');const n=x.calls().length;x.handlers['fallous:booking_confirmed']();assert.equal(x.calls().length,n);
+});
+
+test('approved paid and organic campaign tuples retain attribution through the checkout only after consent',()=>{
+ const session=new Map();
+ const landing=setup({href:origin+'/?utm_source=google&utm_medium=cpc&utm_campaign=search_local&gclid=SECRET_CLICK&name=PrivateName',canonicalPath:'/',session});
+ assert.equal(session.size,0);assert.equal(landing.scripts.length,0);
+ landing.action('analytics-accept');
+ assert.equal(session.size,1);
+ const checkout=setup({href:origin+'/book/?style=box-braids&phone=5555550000',canonicalPath:'/book/',referrer:origin+'/',choice:'allow',session});
+ checkout.handlers['fallous:booking_confirmed']({detail:{reference:'FAL-123'}});
+ const ev=checkout.calls().find(c=>c[1]==='booking_confirmed');
+ assert.equal(ev[2].page_location,origin+'/book/?utm_source=google&utm_medium=cpc&utm_campaign=search_local');
+ assert.doesNotMatch(JSON.stringify([landing.calls(),checkout.calls(),[...session]]),/SECRET_CLICK|PrivateName|5555550000|FAL-123/);
+ checkout.action('analytics-decline');assert.equal(session.size,0);
+ const later=setup({href:origin+'/book/',canonicalPath:'/book/',referrer:origin+'/',choice:'decline',session});
+ assert.equal(later.scripts.length,0);assert.equal(session.size,0);
+});
+test('invalid, mixed and incomplete campaign tuples never transmit and a new external visit discards stale attribution',()=>{
+ for(const query of ['utm_source=google&utm_medium=paid_social&utm_campaign=local_styles','utm_source=tiktok&utm_medium=social&utm_campaign=gbp_post','utm_source=instagram&utm_medium=social','utm_source=google&utm_medium=cpc&utm_campaign=PrivateName']){
+  const session=new Map([['fallous-campaign-v1',JSON.stringify(['google','cpc','search_local'])]]);
+  const x=setup({href:origin+'/?'+query,canonicalPath:'/',choice:'allow',session});
+  assert.equal(x.calls().find(c=>c[0]==='config')[2].page_location,origin+'/');
+  assert.equal(session.size,0);
+ }
+ for(const tuple of [['instagram','social','ig_bio'],['tiktok','social','tiktok_bio'],['facebook','paid_social','local_styles'],['yelp','referral','directory_profile']]){
+  const query=new URLSearchParams({utm_source:tuple[0],utm_medium:tuple[1],utm_campaign:tuple[2]});
+  const x=setup({href:origin+'/?'+query,canonicalPath:'/',choice:'allow'});
+  assert.equal(x.calls().find(c=>c[0]==='config')[2].page_location,origin+'/?'+query);
+ }
+});
+test('withdrawal or unknown consent clears any saved campaign without loading analytics',()=>{
+ for(const choice of [null,'decline']){
+  const session=new Map([['fallous-campaign-v1',JSON.stringify(['google','cpc','search_local'])]]);
+  const x=setup({choice,session});
+  assert.equal(session.size,0);assert.equal(x.scripts.length,0);
+ }
+});
+test('all public social links use the actual salon TikTok account',()=>{
+ const pages=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+ for(const url of pages.filter(p=>p!=='/book/')){
+  const html=read(url==='/'?'index.html':url.slice(1)+'index.html');
+  assert.match(html,/https:\/\/www\.tiktok\.com\/@fallous_oakparkmichigan"/);
+  assert.doesNotMatch(html,/https:\/\/www\.tiktok\.com\/@fallous_oakparkmi"/);
+ }
 });
