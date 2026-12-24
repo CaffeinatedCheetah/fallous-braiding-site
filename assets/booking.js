@@ -69,7 +69,7 @@
    }
    if(!r.ok){submitMsg(d.error||'We could not confirm your appointment.');return}
    if(d.status!=='confirmed'||!/^FAL-[0-9A-F]{16}$/.test(d.reference)||d.date!==payload.date||d.time!==payload.time){submitMsg('Confirmation could not be verified. Contact the salon before booking again.');return}
-   completed=true;result.hidden=false;result.querySelector('strong').textContent=d.reference;result.querySelector('[data-booking-summary]').textContent=summaryText();form.hidden=true;root.querySelector('.checkout-intro').hidden=true;measure('fallous:booking_confirmed');result.focus();
+   completed=true;if(!demo){const title=result.querySelector('[data-booking-title]'),copy=result.querySelector('[data-booking-copy]');if(title)title.textContent='Appointment confirmed';if(copy)copy.textContent=sms?'Your arrival time is reserved. Tap Send in Messages to notify the salon. We’ll call to review your style and price.':'Your arrival time is reserved. We’ll call to review your style and price. Save this reference.';}result.hidden=false;result.querySelector('strong').textContent=d.reference;result.querySelector('[data-booking-summary]').textContent=summaryText();form.hidden=true;root.querySelector('.checkout-intro').hidden=true;measure('fallous:booking_confirmed');result.focus();
    if(sms){
     const clean=v=>String(v).replace(/\s+/g,' ').trim();
     const message=["Hello Fallou's! I booked an appointment.",'Name: '+clean(payload.name),'Style: '+clean(style.options[style.selectedIndex].text),'Date: '+dateLabel(),'Time: '+selectedLabel()+' Eastern','Callback: '+clean(payload.phone),'Reference: '+d.reference,'Please contact me to discuss my style and price. Thank you!'].join('\n');
