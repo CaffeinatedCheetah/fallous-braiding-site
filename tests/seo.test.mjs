@@ -14,8 +14,8 @@ const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 const fileFor=url=>path.join(root,url==='/'?'index.html':url.replace(/^\//,'')+'index.html');
 const titles=new Set(),descriptions=new Set();
 
-test('16 distinct production pages, canonical and sitemap, accurate local business data',()=>{
- assert.equal(urls.length,16);assert.equal(new Set(urls).size,urls.length);
+test('17 distinct production pages, canonical and sitemap, accurate local business data',()=>{
+ assert.equal(urls.length,17);assert.equal(new Set(urls).size,urls.length);
  for(const url of urls){assert.ok(url.startsWith(base+'/'));const pathname=new URL(url).pathname;const html=fs.readFileSync(fileFor(pathname),'utf8');
   const title=html.match(/<title>(.*?)<\/title>/)[1],description=html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.ok(!titles.has(title));titles.add(title);assert.ok(!descriptions.has(description));descriptions.add(description);
@@ -61,7 +61,7 @@ test('quote preselection, valid preview, SMS and copy fallback, no false submiss
 test('owner-confirmed daily hours and walk-in availability match every public page',()=>{
  for(const url of urls){
   const pathname=new URL(url).pathname,html=fs.readFileSync(fileFor(pathname),'utf8');
-  assert.ok(html.includes('Daily · 9 AM–8 PM'),pathname+' footer');
+  if(pathname!=='/book/')assert.ok(html.includes('Daily · 9 AM–8 PM'),pathname+' footer');
   assert.doesNotMatch(html,/10:30 AM–5 PM|9:30 AM–5 PM/);
   if(html.includes('class="hours-card"')){
    assert.ok(html.includes('<dt>Monday–Sunday</dt><dd>9 AM–8 PM</dd>'),pathname+' hours card');

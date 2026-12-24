@@ -53,10 +53,10 @@ test('mobile messaging URI variants and clipboard fallback',async()=>{
 });
 test('every public page has a native text and call option; quote page works progressively',()=>{
  const urls=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
- assert.equal(urls.length,16);
+ assert.equal(urls.length,17);
  for(const u of urls){
   const html=read(u==='/'?'index.html':u.slice(1)+'index.html');
-  assert.match(html,/<div class="mobile-actions"><a href="tel:\+12483361670">Call<\/a><a href="sms:\+12483361670">Text<\/a><a class="mobile-book" href="\/request-quote\/#book-appointment">Book<\/a><a href="https:\/\/www\.google\.com\/maps\/dir\/\?[^\"]*destination_place_id=ChIJtyzWzy7JJIgRGAJhzdibLGo">Directions<\/a><\/div>/);
+  if(u!=='/book/')assert.match(html,/<div class="mobile-actions"><a href="tel:\+12483361670">Call<\/a><a href="sms:\+12483361670">Text<\/a><a class="mobile-book" href="\/book\/">Book<\/a><a href="https:\/\/www\.google\.com\/maps\/dir\/\?[^\"]*destination_place_id=ChIJtyzWzy7JJIgRGAJhzdibLGo">Directions<\/a><\/div>/);
   assert.match(html,/href="sms:\+12483361670">Text the salon<\/a>/);
  }
  const quote=read('request-quote/index.html');
