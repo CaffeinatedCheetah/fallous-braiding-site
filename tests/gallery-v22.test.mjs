@@ -9,10 +9,10 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const gallery=read('gallery/index.html');
 const client=read('assets/site.js');
 
-test('16 real photo cards, 4 on-demand silent-video assets, every reference is unique and quote-compatible',()=>{
+test('16 real photo cards, 13 silent-video assets, every reference is unique and quote-compatible',()=>{
  const refs=[...gallery.matchAll(/href="\/request-quote\/\?style=([^"&]+)&amp;look=([^"]+)"/g)];
- assert.equal(refs.length,20);
- assert.equal(new Set(refs.map(m=>m[2])).size,20);
+ assert.equal(refs.length,29);
+ assert.equal(new Set(refs.map(m=>m[2])).size,29);
  const quote=read('request-quote/index.html');
  for(const [,style,id] of refs){
    assert.ok(quote.includes('value="'+style+'"'),style);
@@ -21,7 +21,7 @@ test('16 real photo cards, 4 on-demand silent-video assets, every reference is u
  }
  assert.equal((gallery.match(/<figure class="gallery-card"/g)||[]).length,16);
  const videos=[...gallery.matchAll(/<video controls playsinline preload="none" poster="([^"]+)"[^>]*><source src="([^"]+)"/g)];
- assert.equal(videos.length,4);
+ assert.equal(videos.length,13);
  for(const [,poster,src] of videos){
    assert.ok(fs.statSync(path.join(root,poster.slice(1))).size<100000);
    const bytes=fs.readFileSync(path.join(root,src.slice(1)));
