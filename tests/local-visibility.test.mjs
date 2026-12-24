@@ -9,11 +9,11 @@ const place='ChIJtyzWzy7JJIgRGAJhzdibLGo';
 const address='13721 W Nine Mile Rd, Oak Park, MI 48237';
 const urls=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 test('every production page provides exact salon directions and matching HairSalon location data',()=>{
- assert.equal(urls.length,16);
+ assert.equal(urls.length,17);
  for(const u of urls){
   const html=read(u==='/'?'index.html':u.slice(1)+'index.html');
   const links=[...html.matchAll(/href="(https:\/\/www\.google\.com\/maps\/[^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&')));
-  assert.ok(links.length>=2,u);
+  assert.ok(links.length>=(u==='/book/'?1:2),u);
   for(const link of links){
    assert.equal(link.pathname,'/maps/dir/');assert.equal(link.searchParams.get('api'),'1');
    assert.equal(link.searchParams.get('destination_place_id'),place);
@@ -22,7 +22,7 @@ test('every production page provides exact salon directions and matching HairSal
   const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m=>JSON.parse(m[1])).find(s=>s['@type']==='HairSalon');
   assert.equal(schema.geo.latitude,42.4593958);assert.equal(schema.geo.longitude,-83.1838033);
   const map=new URL(schema.hasMap);assert.equal(map.pathname,'/maps/search/');assert.equal(map.searchParams.get('query_place_id'),place);
-  assert.match(html,/<a class="button primary nav-cta" href="\/request-quote\/#book-appointment">Book appointment/);
+  if(u!=='/book/')assert.match(html,/<a class="button primary nav-cta" href="\/book\/">Book appointment/);
   assert.ok(!html.includes('Alaska Fish'));
  }
 });

@@ -10,12 +10,12 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const client=read('assets/analytics.js');
 const origin='https://fallousafricanhairbraiding.com',id='G-1K0R2TDGXR';
-function setup({href=origin+'/request-quote/?utm_source=google&utm_medium=organic&utm_campaign=gbp_post&name=PrivateName&phone=5555550000',choice=null,storageFails=false}={}){
+function setup({href=origin+'/request-quote/?utm_source=google&utm_medium=organic&utm_campaign=gbp_post&name=PrivateName&phone=5555550000',choice=null,storageFails=false,canonicalPath='/request-quote/'}={}){
  const handlers={},scripts=[],saved=[],cookieWrites=[];
  const element=name=>({id:name,hidden:true,addEventListener(n,f){handlers[name+'-'+n]=f},focus(){},scrollIntoView(){},contains(){return false}});
  const nodes=Object.fromEntries(['analytics-notice','analytics-settings','analytics-accept','analytics-decline'].map(n=>[n,element(n)]));
  const document={title:'Text Fallou’s',referrer:'https://www.google.com/search?q=private-query',
-   querySelector:()=>({href:origin+'/request-quote/'}),getElementById:n=>nodes[n],
+   querySelector:()=>({href:origin+canonicalPath}),getElementById:n=>nodes[n],
    addEventListener:(n,f)=>handlers[n]=f,
    createElement:()=>({}),head:{appendChild:s=>scripts.push(s)},
    get cookie(){return '_ga=some-value; _ga_1K0R2TDGXR=other; unrelated=keep'},set cookie(v){cookieWrites.push(v)}};
@@ -25,11 +25,11 @@ function setup({href=origin+'/request-quote/?utm_source=google&utm_medium=organi
  const action=(name)=>handlers[name+'-click']();
  const click=(href,{id='',gallery=false,tagName='A'}={})=>handlers.click({target:{closest:()=>({id,tagName,getAttribute:()=>href,classList:{contains:()=>gallery}})}});
  const calls=()=>Array.from(window.dataLayer||[],args=>Array.from(args));
- return {window,scripts,saved,cookieWrites,nodes,action,click,calls};
+ return {window,scripts,saved,cookieWrites,nodes,action,click,calls,handlers};
 }
-test('all 16 production pages load only local consent controller, legacy/admin do not',()=>{
+test('all 17 production pages load only local consent controller, legacy/admin do not',()=>{
  const pages=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
- assert.equal(pages.length,16);
+ assert.equal(pages.length,17);
  for(const url of pages){
    const html=read(url==='/'?'index.html':url.slice(1)+'index.html');
    assert.match(html,/<script defer src="\/assets\/analytics.js"><\/script>/);
@@ -104,4 +104,16 @@ test('Google Business Profile attribution is allowed only for approved campaign 
  assert.doesNotMatch(JSON.stringify(x.calls()),/5555550000/);
  const y=setup({href:origin+'/?utm_campaign=PrivateName',choice:'allow'});
  assert.doesNotMatch(JSON.stringify(y.calls()),/PrivateName/);
+});
+
+test('booking funnel signals require consent and never include booking fields or references',()=>{
+ const x=setup({canonicalPath:'/book/',href:origin+'/book/?name=PrivateName&phone=5555550000&ref=FAL-123',choice:null});
+ assert.equal(x.nodes['analytics-notice'].hidden,true);assert.equal(x.scripts.length,0);
+ x.handlers['fallous:booking_confirmed']({detail:{name:'PrivateName',phone:'5555550000',reference:'FAL-123'}});
+ assert.equal(x.calls().length,0);
+ x.action('analytics-accept');x.click('/book/?style=box-braids&name=PrivateName');
+ for(const e of ['booking_availability_loaded','booking_time_selected','booking_confirmed'])x.handlers['fallous:'+e]({detail:{name:'PrivateName',phone:'5555550000',reference:'FAL-123'}});
+ assert.deepEqual(x.calls().filter(c=>c[0]==='event').map(c=>c[1]),['page_view','booking_start','booking_availability_loaded','booking_time_selected','booking_confirmed']);
+ assert.doesNotMatch(JSON.stringify(x.calls()),/PrivateName|5555550000|FAL-123/);
+ x.action('analytics-decline');const n=x.calls().length;x.handlers['fallous:booking_confirmed']();assert.equal(x.calls().length,n);
 });

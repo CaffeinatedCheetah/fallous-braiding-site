@@ -46,3 +46,25 @@
 @media(max-width:600px){.booking-choices{grid-template-columns:1fr}.slot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.slot-choice span{font-size:.82rem}}
 
 @media(max-width:600px){.mobile-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.mobile-actions a{font-size:.75rem;min-width:0}.mobile-actions a:nth-child(2){background:transparent;color:var(--ink)}.mobile-actions a.mobile-book{background:var(--ink);color:white}}
+
+/* V2.9: focused reservation checkout, separate from the quote portal. */
+.booking-checkout{padding:0 0 max(24px,env(safe-area-inset-bottom));background:var(--paper)}
+.checkout-header{border-bottom:1px solid var(--line);background:#fff}
+.checkout-header-inner{max-width:700px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.checkout-exit{font-size:.83rem;color:var(--muted);white-space:nowrap;text-underline-offset:3px}
+.booking-checkout .booking-panel{width:calc(100% - 30px);max-width:620px;margin:24px auto 0;padding:clamp(18px,5vw,32px);box-shadow:0 6px 26px #25221e08;border-radius:18px}
+.checkout-intro h1{font-size:clamp(2rem,8vw,3rem);margin-bottom:8px;max-width:none;line-height:1.04}
+.checkout-location{font-size:.86rem;color:var(--muted);margin-bottom:14px}.checkout-location a{text-underline-offset:3px}
+.checkout-policy{font-size:.94rem;color:var(--muted);padding:12px 0 18px;border-bottom:1px solid var(--line)}
+.booking-checkout .booking-fields{margin:0;min-width:0}.booking-checkout .booking-fields:disabled{opacity:1}
+.checkout-step{padding:17px 0 0;margin:0;min-width:0}.checkout-step h2,.checkout-step legend{font:700 1.05rem/1.35 var(--sans);letter-spacing:0;margin:0 0 12px;padding:0}
+.booking-checkout .booking-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}.booking-checkout input,.booking-checkout select{font-size:16px;min-height:49px}
+.checkout-hint{color:var(--muted);font-size:.85rem;margin:0 0 12px}.booking-checkout .booking-status{font-size:.88rem;line-height:1.45;margin:12px 0}
+.booking-checkout .booking-times{border:0;border-top:1px solid var(--line);padding:15px 0 0}.booking-checkout .booking-times legend{padding:0 9px 0 0}
+.daypart-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}.daypart-buttons button{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;font:600 .81rem var(--sans);padding:6px 3px;cursor:pointer}.daypart-buttons button[aria-pressed=true]{color:#fff;background:var(--ink);border-color:var(--ink)}.daypart-buttons button:disabled{opacity:.45;cursor:not-allowed}
+.booking-checkout .slot-group{margin:0 0 15px}.booking-checkout .slot-group h3{font-size:.85rem;color:var(--muted);margin:0 0 8px}.booking-checkout .slot-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.booking-checkout .slot-choice span{min-height:46px;font-size:.88rem}.booking-checkout .slot-choice input{min-height:0}
+.checkout-details{border-top:1px solid var(--line);padding-top:18px}.checkout-summary{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:12px 14px;margin:18px 0 12px}.checkout-summary h3{font-size:.9rem;margin-bottom:4px}.checkout-summary #booking-selection{font-weight:600;line-height:1.5}.checkout-summary p:last-child{font-size:.78rem;color:var(--muted);margin-top:6px}
+.booking-checkout #booking-submit{width:100%;min-height:52px;font-size:1rem}.booking-checkout #booking-challenge:empty{margin:0}.checkout-privacy{margin:10px 0 0;font-size:.76rem}.booking-checkout .booking-confirmation{margin:0;padding:20px;background:#f1f7ef}.booking-checkout .booking-confirmation h2{font-size:1.65rem;margin-bottom:13px}.booking-checkout .booking-confirmation p{margin:8px 0}.booking-checkout .booking-confirmation .button{margin-top:10px;width:100%}
+.checkout-help{border-top:1px solid var(--line);margin-top:20px;padding-top:13px;color:var(--muted);font-size:.8rem;line-height:1.7;display:flex;align-items:center;justify-content:center;gap:5px 9px;flex-wrap:wrap}.checkout-help a{text-underline-offset:3px}.checkout-preferences{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;padding:0;cursor:pointer}.quote-book-link{padding:7px 0 10px}
+.booking-checkout [hidden]{display:none!important}.booking-checkout .analytics-notice{max-width:620px}.booking-checkout .analytics-notice:not([hidden]){margin:12px auto 0}.booking-checkout .slot-choice[hidden]{display:none!important}
+@media(max-width:400px){.checkout-header-inner{padding:12px 15px}.checkout-header .wordmark{font-size:1.35rem}.checkout-header .wordmark span{font-size:.54rem}.booking-checkout .booking-panel{margin-top:13px}.checkout-exit{font-size:.76rem}.daypart-buttons button{font-size:.75rem}}

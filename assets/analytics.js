@@ -71,8 +71,11 @@
   decline.addEventListener('click',()=>choose('decline'));
   const choice=getChoice();
   if(choice==='allow')enable();
-  else if(choice!=='decline')notice.hidden=false;
+  else if(choice!=='decline'&&own.pathname!=='/book/')notice.hidden=false;
   else disableAnalytics();
+  if(own.pathname==='/book/')for(const name of ['booking_availability_loaded','booking_time_selected','booking_confirmed']){
+    document.addEventListener('fallous:'+name,()=>track(name));
+  }
   document.addEventListener('click',event=>{
     if(!allowed)return;
     const el=event.target.closest?.('a,button');
@@ -86,7 +89,9 @@
     if(href.startsWith('sms:')){track('sms_click');return;}
     let link;try{link=new URL(href,own.origin)}catch{return;}
     if(link.origin==='https://www.google.com'&&link.pathname.startsWith('/maps/')){track('directions_click');return;}
-    if(link.origin!==own.origin||link.pathname!=='/request-quote/')return;
+    if(link.origin!==own.origin)return;
+    if(link.pathname==='/book/'){track('booking_start',link.searchParams.get('style'));return;}
+    if(link.pathname!=='/request-quote/')return;
     const style=link.searchParams.get('style');
     if(el.classList.contains('gallery-request'))track('gallery_inquiry',style);
     else track('quote_start',style);
