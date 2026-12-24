@@ -100,8 +100,10 @@
   accept.addEventListener('click',()=>choose('allow'));
   decline.addEventListener('click',()=>choose('decline'));
   const choice=getChoice();
+  // Direct Google Ads visitors need a genuine, optional choice, even on the focused checkout.
+  const googleAdsLanding=validCampaign(incoming)&&incoming[0]==='google'&&incoming[1]==='cpc';
   if(choice==='allow')enable();
-  else if(choice!=='decline'&&own.pathname!=='/book/'){clearCampaign();notice.hidden=false;}
+  else if(choice!=='decline'&&(own.pathname!=='/book/'||googleAdsLanding)){clearCampaign();notice.hidden=false;}
   else disableAnalytics();
   if(own.pathname==='/book/')for(const name of ['booking_availability_loaded','booking_time_selected','booking_confirmed']){
     document.addEventListener('fallous:'+name,()=>track(name));
