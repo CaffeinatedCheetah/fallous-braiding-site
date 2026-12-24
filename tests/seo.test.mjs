@@ -22,7 +22,7 @@ test('16 distinct production pages, canonical and sitemap, accurate local busine
   assert.ok(html.includes(`<link rel="canonical" href="${url}">`));assert.ok(html.includes('name="robots" content="index, follow"'));
   assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1,pathname);assert.ok(html.includes('Oak Park'));assert.ok(html.includes('13721 W Nine Mile Rd'));
   const schemas=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
-  assert.equal(schemas[0]['@type'],'HairSalon');assert.equal(schemas[0].telephone,'+12483361670');assert.equal(schemas[0].address.postalCode,'48237');assert.equal(schemas[0].openingHoursSpecification[0].opens,'10:30');assert.equal(schemas[0].openingHoursSpecification[1].opens,'09:30');assert.ok(!schemas[0].aggregateRating);
+  assert.equal(schemas[0]['@type'],'HairSalon');assert.equal(schemas[0].telephone,'+12483361670');assert.equal(schemas[0].address.postalCode,'48237');assert.deepEqual(schemas[0].openingHoursSpecification,[{'@type':'OpeningHoursSpecification',dayOfWeek:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],opens:'09:00',closes:'20:00'}]);assert.ok(!schemas[0].aggregateRating);
   if(pathname.startsWith('/services/')&&pathname!=='/services/')assert.equal(schemas[1]['@type'],'Service');
  }
  assert.match(read('robots.txt'),/Allow: \/\nSitemap: https:\/\/fallousafricanhairbraiding.com\/sitemap.xml/);
@@ -55,4 +55,19 @@ test('quote preselection, valid preview, SMS and copy fallback, no false submiss
  handlers.submit({preventDefault(){}});assert.equal(result.hidden,false);assert.match(message.value,/Style: Knotless braids/);assert.match(message.value,/Length: Waist/);assert.match(message.value,/Please confirm price and availability/);assert.ok(send.href.startsWith('sms:+12483361670?body='));assert.ok(decodeURIComponent(send.href).includes('Color 1B'));
  await handlers.copy();assert.equal(copied,message.value);assert.match(status.textContent,/Message copied/);handlers.input();assert.equal(result.hidden,true);
  assert.match(read('request-quote/index.html'),/does not automatically send or reserve an appointment/);
+});
+
+
+test('owner-confirmed daily hours and walk-in availability match every public page',()=>{
+ for(const url of urls){
+  const pathname=new URL(url).pathname,html=fs.readFileSync(fileFor(pathname),'utf8');
+  assert.ok(html.includes('Daily · 9 AM–8 PM'),pathname+' footer');
+  assert.doesNotMatch(html,/10:30 AM–5 PM|9:30 AM–5 PM/);
+  if(html.includes('class="hours-card"')){
+   assert.ok(html.includes('<dt>Monday–Sunday</dt><dd>9 AM–8 PM</dd>'),pathname+' hours card');
+   assert.match(html,/Walk-ins welcome; contact us for availability/);
+  }
+ }
+ assert.match(read('index.html'),/Daily 9 AM–8 PM · Walk-ins welcome/);
+ assert.match(read('contact/index.html'),/<dt>Monday–Sunday<\/dt><dd>9 AM–8 PM<\/dd>/);
 });
