@@ -28,3 +28,15 @@
 /* V2.5: salon pricing and exact directions */
 .hero-note a{font-weight:650;text-underline-offset:3px}.card-body .card-price{color:var(--ink);font-weight:700;font-size:.95rem}.price-jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.price-jump a{border:1px solid var(--line);border-radius:99px;background:white;padding:8px 14px;font-size:.85rem;font-weight:650;text-decoration:none}.price-jump a:hover{background:#eee5d7}.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.price-group{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:24px;scroll-margin-top:20px}.price-group h2{font-size:1.8rem;margin-bottom:16px}.price-group dl,.service-prices{margin:0}.price-row,.service-prices>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:.92rem}.price-row dt,.service-prices dt{min-width:0}.price-row dt a{font-weight:600;text-underline-offset:3px}.price-row dd,.service-prices dd{margin:0;text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.pricing-policies{margin-top:24px}.pricing-policies ul{padding-left:1.2em}.pricing-policies li+li{margin-top:8px}.service-prices>div{font-size:.85rem}.mobile-actions a:nth-child(2){background:var(--ink);color:#fff}.mobile-actions a:last-child{background:transparent;color:var(--ink)}
 @media(max-width:700px){.price-grid{grid-template-columns:1fr;gap:14px}.price-group{padding:18px}.price-group h2{font-size:1.55rem}.price-row{font-size:.87rem}.price-jump a{padding:8px 11px;font-size:.8rem}}
+/* V2.6: motion gallery, video-first but no costly eager video downloads. */
+.gallery-section #gallery-videos{margin:0 0 44px;padding-top:0;border-top:0}
+.gallery-section #gallery-photos{border-top:1px solid var(--line);padding-top:32px}
+.gallery-video-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.gallery-video-tools .filter{font-size:.8rem}
+.gallery-video-tools .text-link{white-space:nowrap}
+.gallery-section .clip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.clip-copy{display:flex;flex:1;flex-direction:column;gap:8px}
+.clip-copy .gallery-request{margin-top:auto;align-self:flex-start}
+@media(max-width:900px){.gallery-section .clip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-video-tools{justify-content:flex-start}.gallery-section #gallery-videos{margin-bottom:30px}}
+@media(max-width:600px){.gallery-section .section-top{flex-wrap:wrap;gap:10px}.gallery-video-tools{gap:8px}.clip-copy .gallery-request{align-self:stretch;justify-content:center}.gallery-section #gallery-photos{padding-top:24px}}
+@media(max-width:340px){.gallery-section .clip-grid{grid-template-columns:1fr}}
