@@ -22,7 +22,7 @@ test('every production page provides exact salon directions and matching HairSal
   const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m=>JSON.parse(m[1])).find(s=>s['@type']==='HairSalon');
   assert.equal(schema.geo.latitude,42.4593958);assert.equal(schema.geo.longitude,-83.1838033);
   const map=new URL(schema.hasMap);assert.equal(map.pathname,'/maps/search/');assert.equal(map.searchParams.get('query_place_id'),place);
-  assert.match(html,/<a class="button primary nav-cta" href="\/request-quote\/">Text for a quote/);
+  assert.match(html,/<a class="button primary nav-cta" href="\/request-quote\/#book-appointment">Book appointment/);
   assert.ok(!html.includes('Alaska Fish'));
  }
 });
