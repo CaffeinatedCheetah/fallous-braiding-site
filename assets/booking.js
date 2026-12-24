@@ -53,7 +53,15 @@
   try{
    const r=await fetch(api+'/api/booking/reserve',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();
    if(r.status===409){
-    fields.disabled=false;await available();msg((d.error||'Booking could not be confirmed.')+' Availability refreshed.');day.focus();return
+    if(d.code==='duplicate_booking'||d.code==='request_used'){
+     // The number/date conflict is not a slot failure. Preserve all details.
+     submitMsg(d.error||'A booking already exists. Call the salon for help.');return;
+    }
+    if(d.code==='time_unavailable'){
+     fields.disabled=false;await available();msg((d.error||'Choose another time.')+' Your name and phone are saved in this form.');day.focus();return;
+    }
+    // Older API responses or unknown conflicts are not proof of a full time.
+    submitMsg(d.error||'Booking could not be confirmed. Call the salon before trying again.');return;
    }
    if(!r.ok){submitMsg(d.error||'We could not confirm your appointment.');return}
    if(d.status!=='confirmed'||!/^FAL-[0-9A-F]{16}$/.test(d.reference)||d.date!==payload.date||d.time!==payload.time){submitMsg('Confirmation could not be verified. Contact the salon before booking again.');return}
